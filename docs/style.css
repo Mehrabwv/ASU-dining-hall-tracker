@@ -188,6 +188,11 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .day b { display: block; margin-top: 2px; color: #fff; font-size: 19px; font-weight: 600; }
 .day[aria-pressed="true"] { background: #fff; color: var(--maroon); }
 .day[aria-pressed="true"] b { color: var(--maroon); }
+/* Dark mode: a frosted tile instead of bright white, matching the meal switcher. */
+@media (prefers-color-scheme: dark) {
+  .day[aria-pressed="true"] { background: rgba(255, 255, 255, 0.18); color: #fff; }
+  .day[aria-pressed="true"] b { color: #fff; }
+}
 .day.closed { opacity: 0.5; }
 .day.closed b { text-decoration: line-through; }
 .day.closed[aria-pressed="true"] { opacity: 1; }
