@@ -125,10 +125,8 @@ and open the address it prints.
 
 - **Default stations / always-available items:** `STATIONS_TO_KEEP` and
   `ITEMS_TO_SKIP` at the top of `scraper.js`. The website reads them from `menus/index.json`.
-- **Colors and type:** the variables at the top of `docs/style.css`. The fonts are
-  [Big Shoulders Display](https://fonts.google.com/specimen/Big+Shoulders+Display) and
-  [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) (SIL Open Font License),
-  stored in `docs/fonts/` so they work offline.
+- **Colors:** the variables at the top of `docs/style.css`. The app uses the phone's own
+  system font.
 - **Schedule:** the `cron` lines in `.github/workflows/update-menu.yml` (times are UTC).
 
 If ASU or Aramark redesigns the dining pages, the selectors in `readMenu()`,

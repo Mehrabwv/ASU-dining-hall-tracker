@@ -67,6 +67,15 @@ function fmtRange(from, to) {
   return ap === bp ? `${a}\u2013${b} ${bp}` : `${a} ${ap}\u2013${b} ${bp}`;
 }
 
+// Short names so every meal fits in the segmented control on a phone.
+const SHORT_MEALS = { 'Afternoon Snack': 'Snack', 'Morning Snack': 'Snack', 'Evening Snack': 'Snack', 'Limited Dinner': 'Late dinner' };
+function mealLabel(meal, day) {
+  const short = SHORT_MEALS[meal];
+  // Fall back to the full name if two meals that day would share a short name.
+  if (!short || day.meals.filter((m) => SHORT_MEALS[m.meal] === short).length > 1) return meal;
+  return short;
+}
+
 // Some halls name stations in all caps ("SOUP STATION"); show them as "Soup Station".
 const stationName = (name) => (/[a-z]/.test(name) ? name
   : name.toLowerCase().replace(/(^|[\s/&-])([a-z])/g, (m, sep, c) => sep + c.toUpperCase()));
@@ -278,18 +287,25 @@ function render() {
 
   const day = days.find((d) => d.date === state.date);
   const now = nowInPhoenix();
-  $('meals').replaceChildren(...(day?.meals || []).map((m) => {
+  const servingNow = (m) => {
     const mh = mealHours(day, m.meal);
-    const serving = day.date === now.date && mh
-      && toMinutes(mh.from) <= now.minutes && now.minutes < toMinutes(mh.to);
-    return el('button', {
-      class: serving ? 'meal now' : 'meal', type: 'button', 'aria-pressed': String(m.meal === state.meal),
-      onclick: () => { state.meal = m.meal; render(); },
-    },
-    el('span', { class: 'meal-name' }, m.meal),
-    mh ? el('span', { class: 'meal-time' }, fmtRange(mh.from, mh.to)) : null,
-    serving ? el('span', { class: 'sr-only' }, ', serving now') : null);
-  }));
+    return day.date === now.date && mh && toMinutes(mh.from) <= now.minutes && now.minutes < toMinutes(mh.to);
+  };
+  $('meals').replaceChildren(...(day?.meals || []).map((m) => el('button', {
+    class: 'meal', type: 'button', 'aria-pressed': String(m.meal === state.meal),
+    'aria-label': servingNow(m) ? `${m.meal}, serving now` : m.meal,
+    onclick: () => { state.meal = m.meal; render(); },
+  }, mealLabel(m.meal, day))));
+  $('meals').hidden = !day?.meals.length;
+
+  // Under the control: the selected meal's full name and hours.
+  const sel = day?.meals.find((m) => m.meal === state.meal);
+  const selHours = sel && mealHours(day, sel.meal);
+  $('mealInfo').replaceChildren(...(sel ? [
+    el('strong', {}, sel.meal),
+    selHours ? el('span', {}, fmtRange(selHours.from, selHours.to)) : null,
+    servingNow(sel) ? el('span', { class: 'live' }, 'Now') : null,
+  ].filter(Boolean) : []));
 
   const h = hall();
   if (h) {
@@ -323,22 +339,22 @@ function render() {
     const t = dish.tags || [];
     const list = [t.includes('vegan') ? 'Vegan' : t.includes('vegetarian') ? 'Vegetarian' : null,
       t.includes('gf') ? 'Gluten free' : null, t.includes('halal') ? 'Halal' : null].filter(Boolean);
-    return list.length ? el('p', { class: 'badges' }, list.map((b) => el('span', {}, b))) : null;
+    return list.length ? el('p', { class: 'tags' }, list.map((b) => el('span', { class: 'tag' }, b))) : null;
   };
   const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const warning = (dish) => (dish.warnings
-    ? el('p', { class: 'warn' }, `\u26A0 ${sentence(dish.warnings.join(', '))}`) : null);
+    ? el('p', { class: 'tags' }, el('span', { class: 'tag warn' }, `\u26A0 ${sentence(dish.warnings.join(', '))}`)) : null);
   show(...stations.map((s) => el('section', { class: 'station' },
     el('h2', {}, stationName(s.station)),
-    s.items.length ? el('ul', { class: 'items' }, s.items.map((i) => el('li', { class: i.warnings ? 'item flagged' : 'item' },
-      el('div', { class: 'item-head' },
-        el('span', { class: 'name' }, i.name),
-        i.calories != null ? el('span', { class: 'leader', 'aria-hidden': 'true' }) : null,
-        i.calories != null ? el('span', { class: 'cal' }, `${i.calories} `, el('small', {}, 'cal')) : null),
-      i.description ? el('p', { class: 'desc' }, i.description) : null,
-      badges(i), warning(i)))) : null,
-    s.extras.length ? el('p', { class: 'extras' }, el('b', {}, 'Also: '),
-      s.extras.map((e) => e.name + (e.warnings ? ` (\u26A0 ${e.warnings.join(', ')})` : '')).join(', ')) : null)));
+    el('ul', { class: 'group' },
+      s.items.map((i) => el('li', { class: i.warnings ? 'item flagged' : 'item' },
+        el('div', { class: 'item-head' },
+          el('span', { class: 'name' }, i.name),
+          i.calories != null ? el('span', { class: 'cal' }, `${i.calories} cal`) : null),
+        i.description ? el('p', { class: 'desc' }, i.description) : null,
+        badges(i), warning(i))),
+      s.extras.length ? el('li', { class: 'item extras' }, el('span', { class: 'extras-label' }, 'Also here'),
+        s.extras.map((e) => e.name + (e.warnings ? ` (\u26A0 ${e.warnings.join(', ')})` : '')).join(', ')) : null))));
 }
 
 // ---------- station settings (per hall) ----------
