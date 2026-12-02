@@ -16,16 +16,19 @@
   <meta name="apple-mobile-web-app-title" content="ASU Dining">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
+  <link rel="preload" href="fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="title-row">
       <div class="hall-wrap">
-        <h1><label for="hall">Dining hall</label></h1>
+        <h1 class="sr-only">ASU Dining Hall Tracker</h1>
+        <label for="hall" class="sr-only">Dining hall</label>
         <div class="select-wrap">
           <select id="hall"></select>
-          <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="26" height="26" aria-hidden="true">
             <path fill="currentColor" d="M10 13.44 4.62 8.06l1.44-1.44L10 10.56l3.94-3.94 1.44 1.44z"/>
           </svg>
         </div>
@@ -38,8 +41,12 @@
       </button>
     </div>
     <nav id="days" class="days" aria-label="Day"></nav>
-    <nav id="meals" class="meals" aria-label="Meal"></nav>
   </header>
+
+  <!-- Stays pinned while you scroll the menu -->
+  <div class="meal-bar">
+    <nav id="meals" class="meals" aria-label="Meal"></nav>
+  </div>
 
   <main id="menu" aria-live="polite">
     <p class="empty">Loading menu…</p>

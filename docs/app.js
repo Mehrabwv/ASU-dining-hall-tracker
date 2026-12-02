@@ -60,6 +60,17 @@ function fmtTime(hhmm) { // "16:30" -> "4:30 PM", "07:00" -> "7 AM"
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h % 24 < 12 ? 'AM' : 'PM'}`;
 }
 
+// "07:00"-"11:00" -> "7–11 AM", "11:00"-"14:00" -> "11 AM–2 PM"
+function fmtRange(from, to) {
+  const [a, ap] = fmtTime(from).split(' ');
+  const [b, bp] = fmtTime(to).split(' ');
+  return ap === bp ? `${a}\u2013${b} ${bp}` : `${a} ${ap}\u2013${b} ${bp}`;
+}
+
+// Some halls name stations in all caps ("SOUP STATION"); show them as "Soup Station".
+const stationName = (name) => (/[a-z]/.test(name) ? name
+  : name.toLowerCase().replace(/(^|[\s/&-])([a-z])/g, (m, sep, c) => sep + c.toUpperCase()));
+
 const asDate = (iso) => new Date(`${iso}T12:00:00Z`);
 function relDay(iso) { // "today" / "tomorrow" / "Thursday"
   const diff = Math.round((asDate(iso) - asDate(nowInPhoenix().date)) / 86400000);
@@ -200,16 +211,16 @@ function nextOpening(afterDate, afterMinutes) {
   return null;
 }
 
-// "Open now · Dinner until 8 PM" or "Closed now · Opens tomorrow at 7 AM".
+// "Serving dinner until 8 PM" or "Closed now. Opens tomorrow at 7 AM".
 function hallStatus() {
   const now = nowInPhoenix();
   const today = upcomingDays().find((d) => d.date === now.date);
   if (!today || (!today.hours && !today.closed)) return null; // hours unknown
   const open = (today.hours || []).find((h) => toMinutes(h.from) <= now.minutes && now.minutes < toMinutes(h.to));
-  if (open) return { open: true, text: `Open now · ${open.meal} until ${fmtTime(open.to)}` };
-  const prefix = today.closed ? `Closed today${today.special ? ` (${today.special})` : ''}` : 'Closed now';
+  if (open) return { open: true, text: `Serving ${open.meal.toLowerCase()} until ${fmtTime(open.to)}` };
+  const prefix = today.closed ? `Closed today${today.special ? ` for ${today.special}` : ''}` : 'Closed now';
   const next = nextOpening(now.date, now.minutes);
-  return { open: false, text: next ? `${prefix} · Opens ${next}` : prefix };
+  return { open: false, text: next ? `${prefix}. Opens ${next}` : prefix };
 }
 
 function closedNotice(day) {
@@ -266,10 +277,19 @@ function render() {
   renderStatus();
 
   const day = days.find((d) => d.date === state.date);
-  $('meals').replaceChildren(...(day?.meals || []).map((m) => el('button', {
-    class: 'meal', type: 'button', 'aria-pressed': String(m.meal === state.meal),
-    onclick: () => { state.meal = m.meal; render(); },
-  }, m.meal)));
+  const now = nowInPhoenix();
+  $('meals').replaceChildren(...(day?.meals || []).map((m) => {
+    const mh = mealHours(day, m.meal);
+    const serving = day.date === now.date && mh
+      && toMinutes(mh.from) <= now.minutes && now.minutes < toMinutes(mh.to);
+    return el('button', {
+      class: serving ? 'meal now' : 'meal', type: 'button', 'aria-pressed': String(m.meal === state.meal),
+      onclick: () => { state.meal = m.meal; render(); },
+    },
+    el('span', { class: 'meal-name' }, m.meal),
+    mh ? el('span', { class: 'meal-time' }, fmtRange(mh.from, mh.to)) : null,
+    serving ? el('span', { class: 'sr-only' }, ', serving now') : null);
+  }));
 
   const h = hall();
   if (h) {
@@ -290,13 +310,11 @@ function render() {
 
   const meal = day?.meals.find((m) => m.meal === state.meal);
   if (!meal) { show(top.length ? null : message('No menu posted for this day.')); return; }
-  const mh = mealHours(day, meal.meal);
-  const hoursLine = mh ? el('p', { class: 'meal-hours' }, `${meal.meal} · ${fmtTime(mh.from)} – ${fmtTime(mh.to)}`) : null;
-  if (meal.note) { show(hoursLine, message('No menu posted for this meal yet.')); return; }
+  if (meal.note) { show(message('No menu posted for this meal yet.')); return; }
 
   const stations = visibleStations(meal);
   if (!stations.length) {
-    show(hoursLine, el('div', { class: 'empty' },
+    show(el('div', { class: 'empty' },
       el('p', {}, `Nothing from your stations at ${meal.meal}.`),
       el('button', { class: 'btn', type: 'button', onclick: openSettings }, 'Change settings')));
     return;
@@ -309,13 +327,14 @@ function render() {
   };
   const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const warning = (dish) => (dish.warnings
-    ? el('p', { class: 'warn' }, `\u26A0 ${sentence(dish.warnings.join(' \u00B7 '))}`) : null);
-  show(hoursLine, ...stations.map((s) => el('section', { class: 'station' },
-    el('h2', {}, s.station),
+    ? el('p', { class: 'warn' }, `\u26A0 ${sentence(dish.warnings.join(', '))}`) : null);
+  show(...stations.map((s) => el('section', { class: 'station' },
+    el('h2', {}, stationName(s.station)),
     s.items.length ? el('ul', { class: 'items' }, s.items.map((i) => el('li', { class: i.warnings ? 'item flagged' : 'item' },
       el('div', { class: 'item-head' },
         el('span', { class: 'name' }, i.name),
-        i.calories != null ? el('span', { class: 'cal' }, `${i.calories} cal`) : null),
+        i.calories != null ? el('span', { class: 'leader', 'aria-hidden': 'true' }) : null,
+        i.calories != null ? el('span', { class: 'cal' }, `${i.calories} `, el('small', {}, 'cal')) : null),
       i.description ? el('p', { class: 'desc' }, i.description) : null,
       badges(i), warning(i)))) : null,
     s.extras.length ? el('p', { class: 'extras' }, el('b', {}, 'Also: '),
@@ -336,7 +355,7 @@ function openSettings() {
       prefs.stations[state.hall] = picked;
       savePrefs(); render();
     });
-    return el('label', { class: 'check' }, box, el('span', {}, name));
+    return el('label', { class: 'check' }, box, el('span', {}, stationName(name)));
   }));
   $('hideAlways').checked = prefs.hideAlways;
   const group = (id, options, list) => $(id).replaceChildren(...options.map(([code, label]) => {
