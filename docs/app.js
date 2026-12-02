@@ -540,6 +540,37 @@ function openSettings() {
 }
 
 $('settingsBtn').addEventListener('click', openSettings);
+
+// ---------- share ----------
+// The QR code (icons/share-qr.svg) encodes this link. If the site ever moves,
+// update both (see README).
+const SHARE_URL = 'https://mehrabwv.github.io/ASU-dining-hall-tracker/';
+
+$('shareBtn').addEventListener('click', () => {
+  $('shareLink').textContent = SHARE_URL.replace(/^https:\/\//, '').replace(/\/$/, '');
+  $('copyBtn').textContent = 'Copy';
+  $('nativeShareBtn').hidden = !navigator.share; // iPhone share sheet / Android Quick Share
+  $('share').showModal();
+});
+
+$('copyBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(SHARE_URL);
+  } catch {
+    // Older browsers: select the link text so it can be copied by hand.
+    const range = document.createRange();
+    range.selectNodeContents($('shareLink'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    try { document.execCommand('copy'); } catch {}
+  }
+  $('copyBtn').textContent = 'Copied';
+});
+
+$('nativeShareBtn').addEventListener('click', () => {
+  navigator.share({ title: 'ASU Dining Hall Tracker', text: "Today's ASU dining hall menus", url: SHARE_URL })
+    .catch(() => {}); // closing the share sheet isn't an error
+});
 $('hideAlways').addEventListener('change', (e) => { prefs.hideAlways = e.target.checked; savePrefs(); render(); });
 $('resetBtn').addEventListener('click', () => {
   delete prefs.stations[state.hall];

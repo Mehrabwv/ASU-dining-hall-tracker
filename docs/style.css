@@ -140,6 +140,8 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 }
 .status.open::before { background: #5ee38a; }
 
+.top-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+
 .icon-btn {
   position: relative;
   display: grid;
@@ -501,6 +503,53 @@ dialog > form > .check { margin-top: 8px; border-radius: 12px; background: var(-
 }
 .btn { background: var(--maroon); color: #fff; }
 .btn-ghost { background: transparent; color: var(--accent); }
+.btn-ghost svg { margin: -3px 4px 0 0; vertical-align: middle; }
+.btn-tinted {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--control);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- share sheet ---------- */
+.share-qr {
+  display: grid;
+  place-items: center;
+  width: 212px;
+  margin: 16px auto 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff; /* QR codes need a light background, even in dark mode */
+}
+.share-qr img { display: block; width: 180px; height: 180px; }
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.link-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--secondary);
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: all;
+  -webkit-user-select: all;
+}
+#share .dialog-actions { justify-content: space-between; }
 
 @media (prefers-reduced-motion: reduce) {
   dialog[open] { animation: none; }

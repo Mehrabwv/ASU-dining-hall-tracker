@@ -1,10 +1,10 @@
 // Service worker: lets the home-screen app open even with no signal.
 // Strategy: always try the network first (fresh menu, app updates) and fall
 // back to the last saved copy when offline.
-const CACHE = 'menus-v14';
+const CACHE = 'menus-v15';
 const APP_FILES = [
   './', 'index.html', 'style.css', 'app.js', 'menus/index.json', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/share-qr.svg',
 ];
 
 self.addEventListener('install', (event) => {

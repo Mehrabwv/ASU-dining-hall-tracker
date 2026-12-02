@@ -127,6 +127,10 @@ and open the address it prints.
 
 ## Customizing
 
+- **Share link / QR code:** the share button (top right) shows a QR code and the link. If the
+  site's address ever changes, update `SHARE_URL` in `docs/app.js` and regenerate
+  `docs/icons/share-qr.svg`, e.g. with `npx qrcode -t svg -o docs/icons/share-qr.svg "<new link>"`.
+
 - **Default stations / always-available items:** `STATIONS_TO_KEEP` and
   `ITEMS_TO_SKIP` at the top of `scraper.js`. The website reads them from `menus/index.json`.
 - **Colors:** the variables at the top of `docs/style.css`. The app uses the phone's own
