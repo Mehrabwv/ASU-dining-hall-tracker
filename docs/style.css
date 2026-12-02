@@ -113,7 +113,8 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.select-wrap option { color: #000; font: 400 17px var(--font); }
+/* The open dropdown list (drawn by the browser on laptops): follow the theme. */
+.select-wrap option { color: var(--label); background: var(--surface); font: 400 17px var(--font); }
 .select-wrap svg { position: absolute; right: 0; color: rgba(255, 255, 255, 0.7); pointer-events: none; }
 
 /* "Serving lunch until 2 PM" */
