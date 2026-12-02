@@ -19,6 +19,10 @@ It also shows whether the hall is **open right now** ("Open now · Dinner until 
 "Closed now · Opens tomorrow at 7 AM"), each meal's hours, and **closed days** such as
 holidays and breaks, using the opening-hours schedule published on each hall's page.
 
+On holiday or break days it shows an amber warning listing what's different from a normal
+week ("No breakfast", "Dinner ends at 5 PM instead of 9 PM"), and marks those dates with an
+amber dot. It also warns when a meal is on the day's hours but has no menu posted yet.
+
 **Live site:** https://mehrabwv.github.io/ASU-dining-hall-tracker/
 
 > Unofficial student project. Menu data comes from

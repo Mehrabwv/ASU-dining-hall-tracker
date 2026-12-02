@@ -202,6 +202,16 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .day.closed { opacity: 0.5; }
 .day.closed b { text-decoration: line-through; }
 .day.closed[aria-pressed="true"] { opacity: 1; }
+/* Amber dot under a date with holiday/break hours */
+.day.changed::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 3px auto -8px;
+  border-radius: 50%;
+  background: #ffb340;
+}
 
 /* ---------- pinned meal switcher ---------- */
 /* Segmented control: a gray track, and one white "thumb" that glides to the
@@ -358,6 +368,20 @@ main {
   font-size: 15px;
 }
 .notice strong { color: var(--red); font-size: 17px; }
+
+/* Holiday/break hours, or meals with no menu posted */
+.warn-notice { background: var(--amber-bg); color: var(--label); }
+.warn-notice strong { color: var(--amber); }
+.warn-notice ul { margin: 6px 0 0; padding-left: 20px; font-size: 15px; }
+.warn-notice li + li { margin-top: 2px; }
+
+.meal-info .changed {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-weight: 600;
+}
 
 .empty { margin: 56px 0; color: var(--secondary); text-align: center; }
 .empty p { margin: 0 0 14px; }

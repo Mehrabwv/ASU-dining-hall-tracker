@@ -166,19 +166,25 @@ function timesOn(openingHours, weekday) { // -> [{ from: '07:00', to: '11:00' },
   return ranges;
 }
 
-// Hours for one date: { special: 'Veterans Day' | null, meals: [{ meal, from, to }] }.
+// Hours for one date: { special: 'Veterans Day' | null, meals: [{ meal, from, to }],
+// usual: the regular-week hours for that weekday, only when a special schedule applies }.
 // An empty meals list means the hall is closed that day. null = schedule unknown.
 function hoursFor(schedule, date) {
   if (!Array.isArray(schedule)) return null;
   const special = schedule.filter((s) => s.type === 'special' && s.start_date && s.end_date
     && s.start_date <= date && date <= s.end_date).pop();
-  const sched = special || schedule.find((s) => s.type === 'standard');
+  const standard = schedule.find((s) => s.type === 'standard');
+  const sched = special || standard;
   if (!sched) return null;
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
-  const meals = (sched.meal_periods || [])
+  const mealsOf = (sc) => (sc.meal_periods || [])
     .flatMap((mp) => timesOn(mp.opening_hours, weekday).map((r) => ({ meal: mp.meal_period, ...r })))
     .sort((a, b) => a.from.localeCompare(b.from));
-  return { special: special ? special.name : null, meals };
+  return {
+    special: special ? special.name : null,
+    meals: mealsOf(sched),
+    usual: special && standard ? mealsOf(standard) : null,
+  };
 }
 
 // ---------- filtering ----------
@@ -505,6 +511,7 @@ async function scrapeLocation(browser, hall, opts, today) {
         if (hours) {
           day.hours = hours.meals;
           if (hours.special) day.special = hours.special;
+          if (hours.usual) day.usual = hours.usual; // to flag what's different from a normal week
           if (!hours.meals.length) day.closed = true;
         }
 

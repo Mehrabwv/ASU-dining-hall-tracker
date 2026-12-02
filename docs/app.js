@@ -232,6 +232,53 @@ function hallStatus() {
   return { open: false, text: next ? `${prefix}. Opens ${next}` : prefix };
 }
 
+// What's different from a normal week on this day, from the hall's
+// holiday/break schedule, e.g. ["No breakfast", "Dinner ends at 5 PM instead of 9 PM"].
+function hoursChanges(day) {
+  if (!day || day.closed || !day.usual) return [];
+  const find = (list, meal) => (list || []).find((h) => norm(h.meal) === norm(meal));
+  const out = [];
+  for (const u of day.usual) {
+    const h = find(day.hours, u.meal);
+    if (!h) out.push(`No ${u.meal.toLowerCase()}`);
+    else if (h.from === u.from && h.to !== u.to) out.push(`${u.meal} ends at ${fmtTime(h.to)} instead of ${fmtTime(u.to)}`);
+    else if (h.to === u.to && h.from !== u.from) out.push(`${u.meal} starts at ${fmtTime(h.from)} instead of ${fmtTime(u.from)}`);
+    else if (h.from !== u.from) out.push(`${u.meal} ${fmtRange(h.from, h.to)} instead of ${fmtRange(u.from, u.to)}`);
+  }
+  for (const h of day.hours || []) {
+    if (!find(day.usual, h.meal)) out.push(`${h.meal} added, ${fmtRange(h.from, h.to)}`);
+  }
+  return out;
+}
+
+// Short tag for one meal on a holiday/break day, or null if it's normal.
+function mealChange(day, meal) {
+  if (!day?.usual || day.closed) return null;
+  const now = mealHours(day, meal);
+  const usual = day.usual.find((h) => norm(h.meal) === norm(meal));
+  if (!now) return usual ? 'Not on today\u2019s hours' : null;
+  if (!usual || now.from !== usual.from || now.to !== usual.to) return 'Special hours';
+  return null;
+}
+
+// Meals in the day's hours that the dining site hasn't posted a menu for.
+function missingMenus(day) {
+  if (!day || day.closed || !day.meals.length) return [];
+  return (day.hours || [])
+    .filter((h) => !day.meals.some((m) => norm(m.meal) === norm(h.meal) && !m.note))
+    .map((h) => `No ${h.meal.toLowerCase()} menu posted yet`);
+}
+
+function changesNotice(day) {
+  const changes = hoursChanges(day);
+  const lines = [...changes, ...missingMenus(day)];
+  if (!lines.length) return null;
+  const title = changes.length ? `${day.special ? `${day.special} hours` : 'Hours are different'}` : 'Some meals have no menu';
+  return el('div', { class: 'notice warn-notice', role: 'status' },
+    el('strong', {}, `\u26A0 ${title}`),
+    el('ul', {}, lines.map((t) => el('li', {}, t))));
+}
+
 function closedNotice(day) {
   const when = relDay(day.date);
   const next = nextOpening(day.date, 24 * 60);
@@ -355,8 +402,9 @@ function renderView() {
   $('days').replaceChildren(...days.map((d) => {
     const [top, num] = dayChip(d.date, today);
     return el('button', {
-      class: d.closed ? 'day closed' : 'day', type: 'button', 'aria-pressed': String(d.date === state.date),
-      'aria-label': d.closed ? `${top} ${num}, closed` : null,
+      class: d.closed ? 'day closed' : hoursChanges(d).length ? 'day changed' : 'day',
+      type: 'button', 'aria-pressed': String(d.date === state.date),
+      'aria-label': d.closed ? `${top} ${num}, closed` : hoursChanges(d).length ? `${top} ${num}, special hours` : null,
       onclick: () => go(d.date, null, Math.sign(d.date.localeCompare(state.date))),
     }, top, el('b', {}, String(num)));
   }));
@@ -383,6 +431,7 @@ function renderView() {
     el('strong', {}, sel.meal),
     selHours ? el('span', {}, fmtRange(selHours.from, selHours.to)) : null,
     servingNow(sel) ? el('span', { class: 'live' }, 'Now') : null,
+    sel && mealChange(day, sel.meal) ? el('span', { class: 'changed' }, mealChange(day, sel.meal)) : null,
   ].filter(Boolean) : []));
 
   const h = hall();
@@ -399,7 +448,7 @@ function renderView() {
     return;
   }
   // A closed day gets a notice at the top (and any menu the site still posted below it).
-  const top = day?.closed ? [closedNotice(day)] : [];
+  const top = day?.closed ? [closedNotice(day)] : [changesNotice(day)].filter(Boolean);
   const show = (...nodes) => menu.replaceChildren(...top, ...nodes.filter(Boolean));
 
   const meal = day?.meals.find((m) => m.meal === state.meal);
