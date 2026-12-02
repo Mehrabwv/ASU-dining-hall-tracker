@@ -167,6 +167,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 
 /* Dates, like a calendar app's week strip. */
 .days {
+  position: relative;
   display: flex;
   gap: 2px;
   max-width: 640px;
@@ -203,6 +204,8 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .day.closed[aria-pressed="true"] { opacity: 1; }
 
 /* ---------- pinned meal switcher ---------- */
+/* Segmented control: a gray track, and one white "thumb" that glides to the
+   selected meal. */
 .meal-bar {
   position: sticky;
   top: env(safe-area-inset-top);
@@ -214,17 +217,31 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   border-bottom: 0.5px solid var(--separator);
 }
 
-.meals {
-  display: flex;
-  gap: 2px;
+.seg {
+  position: relative;
   max-width: 608px;
   margin: 0 16px;
   padding: 2px;
   border-radius: 10px;
   background: var(--control);
 }
-@media (min-width: 640px) { .meals { margin: 0 auto; } }
-.meals[hidden] { display: none; }
+@media (min-width: 640px) { .seg { margin: 0 auto; } }
+.seg[hidden] { display: none; }
+
+.seg-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+  border-radius: 8px;
+  background: var(--thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.seg-thumb.instant { transition: none; }
+
+.meals { position: relative; display: flex; gap: 2px; }
 
 .meal {
   flex: 1 1 0;
@@ -239,13 +256,14 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  transition: background-color 0.15s, box-shadow 0.15s;
 }
-.meal[aria-pressed="true"] {
-  background: var(--thumb);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-}
+.meal[aria-pressed="true"] { font-weight: 600; }
+
+/* New menu slides in from the side you're heading toward. */
+#menu.slide-next { animation: slide-next 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#menu.slide-prev { animation: slide-prev 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes slide-next { from { transform: translateX(32px); opacity: 0; } }
+@keyframes slide-prev { from { transform: translateX(-32px); opacity: 0; } }
 
 /* "Lunch  11 AM–2 PM  Now" */
 .meal-info {
@@ -461,5 +479,6 @@ dialog > form > .check { margin-top: 8px; border-radius: 12px; background: var(-
 
 @media (prefers-reduced-motion: reduce) {
   dialog[open] { animation: none; }
-  .meal, .check input, .check input::after { transition: none; }
+  .seg-thumb, .check input, .check input::after { transition: none; }
+  #menu.slide-next, #menu.slide-prev { animation: none; }
 }

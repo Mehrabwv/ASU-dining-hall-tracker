@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
+  <header class="top" id="top">
     <div class="title-row">
       <div class="hall-wrap">
         <h1 class="sr-only">ASU Dining Hall Tracker</h1>
@@ -43,7 +43,10 @@
 
   <!-- Stays pinned while you scroll the menu -->
   <div class="meal-bar">
-    <nav id="meals" class="meals" aria-label="Meal"></nav>
+    <div class="seg" id="seg">
+      <span class="seg-thumb" id="segThumb" aria-hidden="true"></span>
+      <nav id="meals" class="meals" aria-label="Meal"></nav>
+    </div>
     <p id="mealInfo" class="meal-info" aria-live="polite"></p>
   </div>
 

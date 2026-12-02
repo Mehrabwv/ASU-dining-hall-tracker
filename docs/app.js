@@ -271,7 +271,84 @@ function renderStatus() {
   }
 }
 
+// ---------- moving between days and meals ----------
+let slideDir = 0; // 1 = forward (later meal/day), -1 = back, 0 = no animation
+
+// Show a date + meal (meal null = pick the right one), animating in `dir`.
+function go(date, meal, dir) {
+  if (date === state.date && meal === state.meal) return;
+  slideDir = dir;
+  state.date = date;
+  state.meal = meal;
+  if (!meal) pickDefaults();
+  // If you'd scrolled down the menu, start the new one at the top.
+  const headerBottom = $('top').offsetHeight;
+  if (window.scrollY > headerBottom) window.scrollTo(0, headerBottom);
+  render();
+}
+
+// Next / previous meal; past the last meal of a day it moves to the next day.
+function step(dir) {
+  const days = upcomingDays();
+  const di = days.findIndex((d) => d.date === state.date);
+  if (di < 0) return;
+  const meals = days[di].meals.map((m) => m.meal);
+  const mi = meals.indexOf(state.meal) + dir;
+  if (mi >= 0 && mi < meals.length) return go(state.date, meals[mi], dir);
+  const next = days[di + dir];
+  if (next) go(next.date, (dir > 0 ? next.meals[0] : next.meals[next.meals.length - 1])?.meal ?? null, dir);
+}
+
+// Swipe left/right on the menu to change meal.
+let touch = null;
+$('menu').addEventListener('touchstart', (e) => {
+  touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+$('menu').addEventListener('touchend', (e) => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.x;
+  const dy = e.changedTouches[0].clientY - touch.y;
+  touch = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+// Glide the white thumb to the selected meal.
+function placeThumb() {
+  const thumb = $('segThumb');
+  const btn = $('meals').querySelector('[aria-pressed="true"]');
+  thumb.hidden = !btn;
+  if (!btn) return;
+  const first = !thumb.dataset.placed;
+  thumb.classList.toggle('instant', first);
+  thumb.style.width = `${btn.offsetWidth}px`;
+  thumb.style.transform = `translateX(${btn.offsetLeft}px)`;
+  thumb.dataset.placed = '1';
+}
+
+// Keep the selected date visible in the day strip.
+function revealDay() {
+  const strip = $('days');
+  const btn = strip.querySelector('[aria-pressed="true"]');
+  if (!btn) return;
+  if (btn.offsetLeft < strip.scrollLeft || btn.offsetLeft + btn.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+    strip.scrollTo({ left: btn.offsetLeft - 16, behavior: 'smooth' });
+  }
+}
+
 function render() {
+  renderView();
+  placeThumb();
+  revealDay();
+  if (slideDir) {
+    const menu = $('menu');
+    menu.classList.remove('slide-next', 'slide-prev');
+    void menu.offsetWidth; // restart the animation
+    menu.classList.add(slideDir > 0 ? 'slide-next' : 'slide-prev');
+    slideDir = 0;
+  }
+}
+
+function renderView() {
   const days = upcomingDays();
   const today = nowInPhoenix().date;
 
@@ -280,7 +357,7 @@ function render() {
     return el('button', {
       class: d.closed ? 'day closed' : 'day', type: 'button', 'aria-pressed': String(d.date === state.date),
       'aria-label': d.closed ? `${top} ${num}, closed` : null,
-      onclick: () => { state.date = d.date; state.meal = null; pickDefaults(); render(); },
+      onclick: () => go(d.date, null, Math.sign(d.date.localeCompare(state.date))),
     }, top, el('b', {}, String(num)));
   }));
   renderStatus();
@@ -294,9 +371,10 @@ function render() {
   $('meals').replaceChildren(...(day?.meals || []).map((m) => el('button', {
     class: 'meal', type: 'button', 'aria-pressed': String(m.meal === state.meal),
     'aria-label': servingNow(m) ? `${m.meal}, serving now` : m.meal,
-    onclick: () => { state.meal = m.meal; render(); },
+    onclick: () => go(state.date, m.meal,
+      Math.sign(day.meals.findIndex((x) => x.meal === m.meal) - day.meals.findIndex((x) => x.meal === state.meal))),
   }, mealLabel(m.meal, day))));
-  $('meals').hidden = !day?.meals.length;
+  $('seg').hidden = !day?.meals.length;
 
   // Under the control: the selected meal's full name and hours.
   const sel = day?.meals.find((m) => m.meal === state.meal);
@@ -451,6 +529,9 @@ async function load() {
   // Fetch the other halls in the background so switching is instant (and works offline).
   setTimeout(() => slugs.forEach((s) => halls[s] || loadHall(s).catch(() => {})), 1500);
 }
+
+// Re-place the meal thumb if the screen size changes (e.g. rotating the phone).
+window.addEventListener('resize', () => { delete $('segThumb').dataset.placed; placeThumb(); });
 
 // A home-screen app can stay open for days; refresh when it comes back.
 document.addEventListener('visibilitychange', () => {
