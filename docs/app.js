@@ -334,6 +334,28 @@ function go(date, meal, dir) {
   render();
 }
 
+// When you switch days, stay on the meal you were looking at: the same meal
+// if that day has it, otherwise whichever meal is served at that time of day
+// (e.g. Lunch on Friday -> Brunch on Saturday). null = let pickDefaults choose.
+function matchingMeal(toDay) {
+  const meals = toDay.meals || [];
+  if (!state.meal || !meals.length) return null;
+  if (meals.some((m) => m.meal === state.meal)) return state.meal;
+  const fromDay = upcomingDays().find((d) => d.date === state.date);
+  const ref = mealHours(fromDay, state.meal);
+  if (!ref) return null;
+  const t = toMinutes(ref.from) + 30; // a little after the old meal starts
+  let best = null;
+  let bestGap = Infinity;
+  for (const m of meals) {
+    const h = mealHours(toDay, m.meal);
+    if (!h) continue;
+    const gap = t < toMinutes(h.from) ? toMinutes(h.from) - t : t >= toMinutes(h.to) ? t - toMinutes(h.to) + 1 : 0;
+    if (gap < bestGap) { best = m.meal; bestGap = gap; }
+  }
+  return best;
+}
+
 // Next / previous meal; past the last meal of a day it moves to the next day.
 function step(dir) {
   const days = upcomingDays();
@@ -405,7 +427,7 @@ function renderView() {
       class: d.closed ? 'day closed' : hoursChanges(d).length ? 'day changed' : 'day',
       type: 'button', 'aria-pressed': String(d.date === state.date),
       'aria-label': d.closed ? `${top} ${num}, closed` : hoursChanges(d).length ? `${top} ${num}, special hours` : null,
-      onclick: () => go(d.date, null, Math.sign(d.date.localeCompare(state.date))),
+      onclick: () => go(d.date, matchingMeal(d), Math.sign(d.date.localeCompare(state.date))),
     }, top, el('b', {}, String(num)));
   }));
   renderStatus();
