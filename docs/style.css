@@ -16,6 +16,9 @@
   --thumb: #ffffff;                       /* selected segment */
   --bar: rgba(242, 242, 247, 0.82);       /* frosted pinned bar */
   --accent: #8c1d40;
+  --check: #8c1d40;                /* filled checkmark circle */
+  --ring: #c7c7cc;                 /* empty checkmark circle */
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --green: #1e7f36;  --green-bg: rgba(52, 199, 89, 0.14);
   --amber: #9a4a00;  --amber-bg: rgba(255, 159, 10, 0.16);
   --red: #c4293c;
@@ -34,6 +37,8 @@
     --thumb: #636366;
     --bar: rgba(0, 0, 0, 0.78);
     --accent: #ff8fb0;
+    --check: #c2335f;
+    --ring: #5a5a5f;
     --green: #30d158;  --green-bg: rgba(48, 209, 88, 0.16);
     --amber: #ffb340;  --amber-bg: rgba(255, 159, 10, 0.18);
     --red: #ff6961;
@@ -393,7 +398,36 @@ dialog h3 { margin: 18px 0 6px 4px; color: var(--secondary); font-size: 13px; fo
   font-size: 15px;
   cursor: pointer;
 }
-.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--maroon); flex: 0 0 auto; }
+/* Round checks (like iPhone Reminders): a thin ring when off, a filled
+   circle with a white tick when on. Still a real checkbox underneath. */
+.check input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.check input::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask: var(--tick) center / 12px 12px no-repeat;
+  mask: var(--tick) center / 12px 12px no-repeat;
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+.check input:checked { border-color: var(--check); background: var(--check); }
+.check input:checked::after { transform: scale(1); }
+.check input:active { transform: scale(0.9); }
+.check input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* No divider under the last row of a two-column list. */
 .station-list > .check:last-child,
 .check-grid > .check:last-child,
@@ -427,5 +461,5 @@ dialog > form > .check { margin-top: 8px; border-radius: 12px; background: var(-
 
 @media (prefers-reduced-motion: reduce) {
   dialog[open] { animation: none; }
-  .meal { transition: none; }
+  .meal, .check input, .check input::after { transition: none; }
 }
