@@ -19,7 +19,7 @@ It also shows whether the hall is **open right now** ("Open now · Dinner until 
 "Closed now · Opens tomorrow at 7 AM"), each meal's hours, and **closed days** such as
 holidays and breaks, using the opening-hours schedule published on each hall's page.
 
-**Live site:** https://mehrabwv.github.io/tooker-menu/
+**Live site:** https://mehrabwv.github.io/ASU-dining-hall-tracker/
 
 > Unofficial student project. Menu data comes from
 > [asu.mydininghub.com](https://asu.mydininghub.com/en/tempe-campus/locations?cat=Dining+Halls).
