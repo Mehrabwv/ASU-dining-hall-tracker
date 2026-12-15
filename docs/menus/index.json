@@ -1,6 +1,6 @@
 {
  "source": "https://asu.mydininghub.com/en/tempe-campus",
- "scrapedAt": "2026-12-14T09:33:49.159Z",
+ "scrapedAt": "2026-12-15T10:11:43.816Z",
  "stationsFilter": "all",
  "preferences": {
   "stations": [
@@ -50,7 +50,7 @@
    "name": "Pitchforks Dining Hall",
    "url": "https://asu.mydininghub.com/en/tempe-campus/location/pitchforks-dining-hall",
    "file": "pitchforks-dining-hall.json",
-   "updatedAt": "2026-12-14T09:33:49.159Z"
+   "updatedAt": "2026-12-15T10:11:43.816Z"
   },
   {
    "slug": "tooker-house-dining-hall",
