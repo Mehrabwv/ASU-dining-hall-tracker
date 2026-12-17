@@ -1,6 +1,6 @@
 {
  "source": "https://asu.mydininghub.com/en/tempe-campus",
- "scrapedAt": "2026-12-17T01:50:20.927Z",
+ "scrapedAt": "2026-12-17T17:58:47.866Z",
  "stationsFilter": "all",
  "preferences": {
   "stations": [
@@ -43,14 +43,14 @@
    "name": "Manzanita Dining Hall",
    "url": "https://asu.mydininghub.com/en/tempe-campus/location/manzanita-dining-hall",
    "file": "manzanita-dining-hall.json",
-   "updatedAt": "2026-12-17T01:50:20.927Z"
+   "updatedAt": "2026-12-17T17:58:47.866Z"
   },
   {
    "slug": "pitchforks-dining-hall",
    "name": "Pitchforks Dining Hall",
    "url": "https://asu.mydininghub.com/en/tempe-campus/location/pitchforks-dining-hall",
    "file": "pitchforks-dining-hall.json",
-   "updatedAt": "2026-12-17T01:50:20.927Z"
+   "updatedAt": "2026-12-17T17:58:47.866Z"
   },
   {
    "slug": "tooker-house-dining-hall",
