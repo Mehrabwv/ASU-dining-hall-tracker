@@ -1,6 +1,6 @@
 {
  "source": "https://asu.mydininghub.com/en/tempe-campus",
- "scrapedAt": "2026-12-25T18:53:19.868Z",
+ "scrapedAt": "2026-12-26T01:21:30.826Z",
  "stationsFilter": "all",
  "preferences": {
   "stations": [
@@ -57,7 +57,7 @@
    "name": "Tooker House Dining Hall",
    "url": "https://asu.mydininghub.com/en/tempe-campus/location/tooker-house-dining-hall",
    "file": "tooker-house-dining-hall.json",
-   "updatedAt": "2026-12-25T18:53:19.868Z"
+   "updatedAt": "2026-12-26T01:21:30.826Z"
   }
  ]
 }
